@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="真题冲刺">
+<meta name="theme-color" content="#0f3d33">
+<title>349 · 真题冲刺</title>
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{
+  --bg:#0e1512; --bg2:#141e19; --card:#18241e; --card2:#1d2b24;
+  --line:#26382f; --txt:#e8f0ea; --dim:#93a79c; --dim2:#6d8277;
+  --green:#2fd18b; --green-d:#0f7b63; --amber:#f5b94b; --red:#f0716a;
+  --blue:#6cb8ff; --shadow:0 6px 22px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt)}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;padding-bottom:calc(64px + env(safe-area-inset-bottom));}
+.sub{font-size:12px;color:var(--dim)}
+.hide{display:none !important}
+
+/* 顶部 */
+header{position:sticky;top:0;z-index:30;background:linear-gradient(160deg,#0f3d33,#0f7b63);
+  padding:calc(14px + env(safe-area-inset-top)) 16px 12px;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{font-size:19px;margin:0;font-weight:800;letter-spacing:.5px}
+.brand .sub{color:#bfe3d3}
+.hstats{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap}
+.hstats span{font-size:11.5px;color:#d6efe3;background:rgba(255,255,255,.1);padding:3px 9px;border-radius:20px}
+
+/* 搜索 */
+.searchbar{padding:10px 16px 4px}
+.searchbar input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:11px 14px;color:var(--txt);font-size:15px;outline:none}
+.searchbar input:focus{border-color:var(--green-d)}
+.searchbar input::placeholder{color:var(--dim2)}
+
+/* 主体 */
+main{padding:8px 16px 20px}
+.sechead{display:flex;align-items:center;gap:8px;margin:14px 2px 10px}
+.sechead b{font-size:15px}
+.sechead .cnt{font-size:12px;color:var(--dim)}
+.sechead .line{flex:1;height:1px;background:var(--line)}
+
+/* 统计总览条（精简版顶部小卡） */
+.overview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
+.ov{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.ov b{display:block;font-size:22px;color:var(--green);font-weight:800;line-height:1.2}
+.ov span{font-size:11px;color:var(--dim)}
+
+/* 卡片 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:9px}
+.tag{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--card2);color:var(--dim);border:1px solid var(--line)}
+.tag.y{background:rgba(108,184,255,.12);color:var(--blue);border-color:rgba(108,184,255,.25)}
+.tag.must{background:rgba(245,185,75,.14);color:var(--amber);border-color:rgba(245,185,75,.3);font-weight:700}
+.tag.lv-原题{background:rgba(47,209,139,.14);color:var(--green);border-color:rgba(47,209,139,.3)}
+.tag.mon{background:rgba(240,113,106,.13);color:var(--red);border-color:rgba(240,113,106,.3)}
+.qno{font-weight:800;color:var(--dim2);font-size:12px;min-width:26px}
+.stem{font-size:15.5px;font-weight:600;margin:2px 0 8px;word-break:break-word}
+.stem .ar{color:var(--green);font-weight:700;padding:0 3px}
+.opts{margin:8px 0}
+.opt{display:flex;gap:8px;padding:6px 8px;border-radius:8px;font-size:14px;color:var(--txt)}
+.opt .k{font-weight:800;color:var(--dim)}
+.cond{color:var(--amber);font-size:14px;margin:6px 0;font-weight:600}
+.fx{background:var(--bg2);border:1px dashed var(--line);border-radius:10px;padding:9px 11px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:14px;color:#bff3d8;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+.fx.sub{white-space:normal;word-break:break-word;font-family:inherit;color:var(--txt)}
+.ans{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.ans .lb{font-size:12px;color:var(--dim);font-weight:700;display:block;margin-bottom:5px}
+.ans .body{font-size:14px;color:#d6e5dc;word-break:break-word}
+.ans .body p{margin:4px 0}
+.blur{filter:blur(6px);opacity:.55;user-select:none;transition:.2s}
+.blur:active{filter:none;opacity:1}
+.mask-hint{font-size:12px;color:var(--dim2);text-align:center;padding:6px}
+
+/* 折叠步骤链 */
+.plan{margin:8px 0 0;padding-left:20px}
+.plan li{margin:5px 0;font-size:14px}
+.pts{margin:8px 0 0;padding-left:20px}
+.pts li{margin:4px 0;font-size:13px;color:var(--amber)}
+
+/* 按钮 */
+.btnrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button.act{background:var(--card2);border:1px solid var(--line);color:var(--dim);border-radius:9px;padding:7px 13px;font-size:13px;cursor:pointer}
+button.act:active{transform:scale(.97)}
+button.act.on{background:rgba(47,209,139,.14);color:var(--green);border-color:rgba(47,209,139,.35)}
+button.act.done{background:rgba(47,209,139,.2);color:var(--green);border-color:var(--green-d)}
+
+/* 选项作答 */
+.opt.pick{cursor:pointer}
+.opt.pick.sel{background:rgba(108,184,255,.14)}
+.opt.pick.right{background:rgba(47,209,139,.16)}
+.opt.pick.wrong{background:rgba(240,113,106,.16)}
+.opt.pick .k{color:var(--dim)}
+
+/* 过滤条 */
+.filters{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;-webkit-overflow-scrolling:touch}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--dim);border-radius:20px;padding:6px 13px;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--green-d);color:#fff;border-color:var(--green-d);font-weight:700}
+
+/* 押题清单 */
+.ylist{counter-reset:y}
+.yitem{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:12px;padding:11px 13px;margin-bottom:9px}
+.yitem .t{font-weight:700;font-size:15px}
+.yitem .sk{margin-top:7px}
+.yitem .sk div{font-size:13px;color:#d6e5dc;margin:3px 0}
+.yitem .sk b{color:var(--green);font-weight:700}
+
+/* 空态 */
+.empty{text-align:center;color:var(--dim2);padding:50px 20px;font-size:14px}
+
+/* 底部导航 */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(20,30,25,.97);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--dim2);padding:9px 2px 7px;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button .ic{font-size:19px;line-height:1}
+nav button.on{color:var(--green)}
+nav button.on .ic{transform:translateY(-1px)}
+
+/* 顶部小工具 */
+.tools{display:flex;justify-content:flex-end;gap:8px;padding:6px 16px 0}
+.tools button{background:rgba(255,255,255,.12);border:0;color:#d6efe3;border-radius:8px;padding:5px 11px;font-size:12px}
+
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000c;color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;z-index:99;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>349 · 真题冲刺</h1><span class="sub" id="hdate"></span></div>
+  <div class="hstats" id="hstats"></div>
+</header>
+<div class="tools">
+  <button id="maskBtn">👁 遮答案</button>
+</div>
+<div class="searchbar"><input id="q" type="search" placeholder="搜题干 / 试剂 / 考点 / 章名…" autocomplete="off"></div>
+<main>
+  <div id="overview"></div>
+  <div id="filters" class="filters"></div>
+  <div id="list"></div>
+</main>
+<nav id="nav"></nav>
+<div class="toast" id="toast"></div>
+
+<script src="data/data.js"></script>
+<script>
+(function(){
+'use strict';
+var D = window.DATA;
+var MASK_KEY='zs349_mask', DONE_KEY='zs349_done', TAB_KEY='zs349_tab';
+var state = {
+  tab: localStorage.getItem(TAB_KEY) || 'rxn',
+  mask: localStorage.getItem(MASK_KEY) === '1',
+  done: JSON.parse(localStorage.getItem(DONE_KEY) || '{}'),
+  kw: '', filter: 'all'
+};
+var $ = function(id){return document.getElementById(id);};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('show');},1300);}
+
+var TABS = [
+  {k:'rxn',   ic:'⚗', name:'反应式'},
+  {k:'ident', ic:'🔬', name:'鉴别'},
+  {k:'recite',ic:'📖', name:'背诵'},
+  {k:'hit',   ic:'🎯', name:'命中'},
+  {k:'wrong', ic:'❌', name:'错题'},
+  {k:'yati',  ic:'🏆', name:'押题'}
+];
+
+function initHead(){
+  var d=new Date(); $('hdate').textContent=(d.getMonth()+1)+'/'+d.getDate();
+  var c=D.meta.counts;
+  $('hstats').innerHTML = '<span>真题 '+ (c.rxn+c.recite+c.hit+c.wrong+c.ident) +'</span> <span>完成反应式 '+c.rxn+'</span> <span>背诵 '+c.recite+'</span> <span>错题 '+c.wrong+'</span>';
+}
+function renderNav(){
+  $('nav').innerHTML = TABS.map(function(t){
+    return '<button data-tab="'+t.k+'" class="'+(state.tab===t.k?'on':'')+'"><span class="ic">'+t.ic+'</span>'+t.name+'</button>';
+  }).join('');
+}
+function renderOverview(){
+  if(state.tab!=='rxn'){ $('overview').innerHTML=''; return; }
+  var c=D.meta.counts;
+  $('overview').innerHTML='<div class="overview">'+
+    '<div class="ov"><b>'+c.rxn+'</b><span>完成反应式</span></div>'+
+    '<div class="ov"><b>'+c.reciteMust+'</b><span>必背大题</span></div>'+
+    '<div class="ov"><b>'+c.wrong+'</b><span>真题错题</span></div>'+
+    '</div>';
+}
+function doneCls(id){return state.done[id]?'done':'';}
+function toggleDone(id,ev){
+  ev && ev.stopPropagation();
+  if(state.done[id]) delete state.done[id]; else state.done[id]=1;
+  localStorage.setItem(DONE_KEY, JSON.stringify(state.done));
+  toast(state.done[id]?'✓ 已标记掌握':'已取消');
+  render();
+}
+
+/* 学科/年份过滤条 */
+function filterDefs(){
+  switch(state.tab){
+    case 'rxn': return {key:'y', vals:['all'].concat(uniq(D.rxn.map(function(x){return x.y;})).sort(function(a,b){return b-a;})), fmt:function(v){return v==='all'?'全部年份':v+'年';}};
+    case 'recite': return {key:'subj', vals:['all','must'].concat(uniq(D.recite.map(function(x){return x.subj;}))), fmt:function(v){return ({all:'全部',must:'⭐必背'})[v]||v;}};
+    case 'hit': return {key:'lv', vals:['all','原题','同考点','补'], fmt:function(v){return v==='all'?'全部':v;}};
+    case 'wrong': return {key:'subj', vals:['all'].concat(uniq(D.wrong.map(function(x){return x.subj;}))), fmt:function(v){return v==='all'?'全部':v;}};
+    case 'ident': return {key:'all', vals:['all'], fmt:function(){return '真题16组';}};
+    case 'yati': return {key:'grp', vals:['all','big','ident'], fmt:function(v){return ({all:'全部押题',big:'大题9',ident:'鉴别6'})[v];}};
+  }
+  return null;
+}
+function uniq(a){return a.filter(function(v,i){return a.indexOf(v)===i;});}
+function renderFilters(){
+  var f=filterDefs(); if(!f){$('filters').innerHTML='';return;}
+  $('filters').innerHTML=f.vals.map(function(v){
+    return '<button class="chip '+(state.filter===v?'on':'')+'" data-f="'+esc(v)+'">'+esc(f.fmt(v))+'</button>';
+  }).join('');
+}
+function matchFilter(x){
+  var f=filterDefs(); if(!f||state.filter==='all') return true;
+  if(f.key==='all') return true;
+  if(f.key==='must') return true;
+  if(f.key==='grp'){
+    if(state.filter==='big') return x._grp==='big';
+    if(state.filter==='ident') return x._grp==='ident';
+    return true;
+  }
+  return String(x[f.key])===String(state.filter);
+}
+function matchKw(x){
+  if(!state.kw) return true;
+  var blob=[x.s,x.stem,x.title,x.a,x.ans,x.prod,x.type,x.sys,x.chName,x.kp,x.subj].join(' ').replace(/<[^>]+>/g,'').toLowerCase();
+  return blob.indexOf(state.kw)>=0;
+}
+function optsHtml(o){
+  if(!o||!Object.keys(o).length) return '';
+  return '<div class="opts">'+Object.keys(o).map(function(k){
+    return '<div class="opt"><span class="k">'+k+'.</span><span>'+esc(o[k])+'</span></div>';
+  }).join('')+'</div>';
+}
+function maskCls(){return state.mask?'blur':'';}
+function ansBlock(body,label){
+  return '<div class="ans"><span class="lb">'+(label||'答案 / 要点')+'</span>'+
+    '<div class="body '+maskCls()+'">'+body+'</div>'+
+    (state.mask?'<div class="mask-hint">轻触模糊处可临时看清</div>':'')+'</div>';
+}
+
+/* ---- 各板块卡片 ---- */
+function cardRxn(x){
+  var tags='<span class="qno">'+esc(x.no)+'</span><span class="tag y">'+x.y+'</span>';
+  if(x.status==='edge') tags+='<span class="tag mon">边缘</span>';
+  if(x.named) tags+='<span class="tag">'+esc(x.named)+'</span>';
+  tags+='<span class="tag">第'+esc(x.ch)+'章 '+esc(x.chName)+'</span>';
+  if(x.type) tags+='<span class="tag">'+esc(x.type)+'</span>';
+  var body='<div class="cond">条件：'+esc(x.cond||'—')+'</div>'+
+    '<div class="fx">'+x.prod+'</div>'+
+    (x.ans?ansBlock(esc(x.ans),'要点'):'');
+  return '<div class="card" data-id="'+x.id+'"><div class="meta">'+tags+'</div>'+
+    '<div class="stem">'+x.stem+'</div>'+body+
+    '<div class="btnrow"><button class="act '+doneCls(x.id)+'" data-done="'+x.id+'">'+(state.done[x.id]?'✓ 已掌握':'标掌握')+'</button></div></div>';
+}
+function cardIdent(x){
+  return '<div class="card"><div class="meta"><span class="qno">'+esc(x.id)+'</span>'+
+    (x.kp?'<span class="tag">'+esc(x.kp)+'</span>':'')+'</div>'+
+    '<div class="stem">'+esc(x.title)+'</div>'+
+    (x.ans?ansBlock(esc(x.ans),'标准答案'):'')+
+    '<div class="btnrow"><button class="act" data-done="'+esc(x.id)+'">标掌握</button></div></div>';
+}
+function cardRecite(x){
+  var tags='<span class="qno">'+esc(x.i)+'</span><span class="tag y">'+x.y+'</span>'+
+    '<span class="tag">'+esc(x.subj)+'</span><span class="tag">'+esc(x.t)+'</span>';
+  if(x.must) tags+='<span class="tag must">⭐必背</span>';
+  if(x.sys) tags+='<span class="tag">'+esc(x.sys)+'</span>';
+  var memo = x.memo? '<div class="ans"><span class="lb">口诀 / 记忆点</span><div class="body">'+esc(x.memo)+(x.memoTip?' · '+esc(x.memoTip):'')+'</div></div>':'';
+  return '<div class="card"><div class="meta">'+tags+'</div>'+
+    '<div class="stem">'+esc(x.s)+'</div>'+
+    ansBlock(esc(x.a),'背诵答案')+memo+
+    '<div class="btnrow"><button class="act '+doneCls(x.i)+'" data-done="'+esc(x.i)+'">'+(state.done[x.i]?'✓ 已掌握':'标掌握')+'</button></div></div>';
+}
+function cardHit(x){
+  var tags='<span class="qno">'+esc(x.i)+'</span><span class="tag y">'+x.y+'</span>'+
+    '<span class="tag lv-'+esc(x.lv)+'">'+esc(x.lv)+'</span>'+
+    '<span class="tag">'+esc(x.subj)+'</span><span class="tag">'+esc(x.t)+'</span>';
+  var fig = x.fig? '<div class="figwrap"><img src="'+esc(x.fig)+'" style="max-width:100%;border-radius:8px;margin:6px 0" loading="lazy"></div>':'';
+  var body=optsHtml(x.o)+fig+ansBlock('<b>'+esc(x.a)+'</b>'+(x.e?'<br>'+esc(x.e):''),'答案 / 解析');
+  return '<div class="card"><div class="meta">'+tags+'</div>'+
+    '<div class="stem">'+esc(x.s)+'</div>'+body+
+    '<div class="btnrow"><button class="act '+doneCls(x.i)+'" data-done="'+esc(x.i)+'">'+(state.done[x.i]?'✓ 已掌握':'标掌握')+'</button></div></div>';
+}
+function cardWrong(x){
+  var tags='<span class="tag mon">真题错题</span><span class="tag y">'+x.y+'</span>'+
+    '<span class="tag">'+esc(x.subj||'综合')+'</span><span class="tag">'+esc(x.t)+'</span>';
+  var fig = x.fig? '<div class="figwrap"><img src="'+esc(x.fig)+'" style="max-width:100%;border-radius:8px;margin:6px 0" loading="lazy"></div>':'';
+  var body=optsHtml(x.o)+fig+ansBlock('<b>'+esc(x.a)+'</b>'+(x.e?'<br>'+esc(x.e):''),'正确答案 / 解析');
+  return '<div class="card"><div class="meta">'+tags+'</div>'+
+    '<div class="stem">'+esc(x.s)+'</div>'+body+
+    '<div class="btnrow"><button class="act '+doneCls(x.id)+'" data-done="'+esc(x.id)+'">'+(state.done[x.id]?'✓ 已掌握':'标掌握')+'</button></div></div>';
+}
+function cardYatiBig(x){
+  var sk=(x.sk||[]).map(function(p){return '<div><b>'+esc(p[0])+'</b> · '+esc(p[1])+'</div>';}).join('');
+  return '<div class="yitem"><div class="t">'+esc(x.title)+'</div><div class="sub">'+esc(x.subj)+'</div>'+
+    (sk?'<div class="sk">'+sk+'</div>':'')+'</div>';
+}
+function cardYatiIdent(x){
+  var plan=(x.plan||[]).map(function(p,i){return '<li>'+esc(p)+'</li>';}).join('');
+  var pts=(x.pts||[]).map(function(p){return '<li>'+esc(p)+'</li>';}).join('');
+  return '<div class="card"><div class="meta">'+(x.tier?'<span class="tag must">'+esc(x.tier)+'</span>':'')+'<span class="tag">鉴别押题</span></div>'+
+    '<div class="stem">'+esc(x.title)+'</div>'+
+    (plan?'<ol class="plan">'+plan+'</ol>':'')+
+    (pts?'<ul class="pts">'+pts+'</ul>':'')+'</div>';
+}
+
+function render(){
+  renderNav(); renderOverview(); renderFilters();
+  var arr=[], html='', head='';
+  switch(state.tab){
+    case 'rxn':
+      arr=D.rxn.filter(function(x){return matchFilter(x)&&matchKw(x);});
+      head='<div class="sechead"><b>完成反应式</b><span class="cnt">'+arr.length+' 题</span><span class="line"></span></div>';
+      html=arr.map(cardRxn).join(''); break;
+    case 'ident':
+      arr=D.ident.filter(matchKw);
+      head='<div class="sechead"><b>有机鉴别 · 真题16组</b><span class="cnt">'+arr.length+'</span><span class="line"></span></div>';
+      html=arr.map(cardIdent).join(''); break;
+    case 'recite':
+      arr=D.recite.filter(function(x){
+        if(state.filter==='must'&&!x.must) return false;
+        if(state.filter!=='all'&&state.filter!=='must'&&x.subj!==state.filter) return false;
+        return matchKw(x);
+      });
+      head='<div class="sechead"><b>大题简答背诵</b><span class="cnt">'+arr.length+' 题</span><span class="line"></span></div>';
+      html=arr.map(cardRecite).join(''); break;
+    case 'hit':
+      arr=D.hit.filter(function(x){
+        if(state.filter!=='all'&&x.lv!==state.filter) return false;
+        return matchKw(x);
+      });
+      head='<div class="sechead"><b>真题命中专练</b><span class="cnt">'+arr.length+' 题</span><span class="line"></span></div>';
+      html=arr.map(cardHit).join(''); break;
+    case 'wrong':
+      arr=D.wrong.filter(function(x){
+        if(state.filter!=='all'&&x.subj!==state.filter) return false;
+        return matchKw(x);
+      });
+      head='<div class="sechead"><b>真题错题</b><span class="cnt">'+arr.length+' 题</span><span class="line"></span></div>';
+      html=arr.map(cardWrong).join(''); break;
+    case 'yati':
+      var big=D.yatiBig.map(function(x){x._grp='big';return x;});
+      var ide=D.yatiIdent.map(function(x){x._grp='ident';return x;});
+      arr=big.concat(ide).filter(function(x){return matchFilter(x)&&matchKw(x);});
+      head='<div class="sechead"><b>押题（只列题目）</b><span class="cnt">'+arr.length+' 题</span><span class="line"></span></div>';
+      html='<div class="ylist">'+arr.map(function(x){return x._grp==='big'?cardYatiBig(x):cardYatiIdent(x);}).join('')+'</div>'; break;
+  }
+  $('list').innerHTML = head + (html || '<div class="empty">没有匹配的真题，换个关键词试试。</div>');
+}
+
+/* 事件 */
+$('nav').addEventListener('click',function(e){
+  var b=e.target.closest('[data-tab]'); if(!b)return;
+  state.tab=b.dataset.tab; state.filter='all'; state.kw=''; $('q').value='';
+  localStorage.setItem(TAB_KEY,state.tab); render(); window.scrollTo(0,0);
+});
+$('filters').addEventListener('click',function(e){
+  var b=e.target.closest('[data-f]'); if(!b)return;
+  state.filter=b.dataset.f; render();
+});
+$('q').addEventListener('input',function(){state.kw=this.value.trim().toLowerCase();render();});
+$('maskBtn').addEventListener('click',function(){
+  state.mask=!state.mask; localStorage.setItem(MASK_KEY,state.mask?'1':'0');
+  this.textContent=state.mask?'👁 显示答案':'👁 遮答案'; this.classList.toggle('on',state.mask);
+  toast(state.mask?'答案已遮住':'答案已显示'); render();
+});
+$('list').addEventListener('click',function(e){
+  var b=e.target.closest('[data-done]'); if(b){toggleDone(b.dataset.done,e);return;}
+  var bl=e.target.closest('.blur'); if(bl){bl.classList.toggle('blur');}
+});
+
+initHead();
+$('maskBtn').classList.toggle('on',state.mask);
+$('maskBtn').textContent=state.mask?'👁 显示答案':'👁 遮答案';
+render();
+})();
+</script>
+</body>
+</html>
