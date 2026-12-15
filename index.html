@@ -231,7 +231,11 @@ function toggleDone(id,ev){
 /* 学科/年份过滤条 */
 function filterDefs(){
   switch(state.tab){
-    case 'rxn': return {key:'y', vals:['all'].concat(uniq(D.rxn.map(function(x){return x.y;})).sort(function(a,b){return b-a;})), fmt:function(v){return v==='all'?'全部年份':v+'年';}};
+    case 'rxn':
+      var yrs=uniq(D.rxn.map(function(x){return x.y;}).filter(function(y){return y>0;})).sort(function(a,b){return b-a;});
+      var addN=D.meta.counts.rxnAdd||D.rxn.filter(function(x){return x.y===0;}).length;
+      return {key:'y', vals:['all','add'].concat(yrs), fmt:function(v){
+        if(v==='all')return '全部年份'; if(v==='add')return '✍手写补充'+addN; return v+'年';}};
     case 'recite': return {key:'subj', vals:['all','must'].concat(uniq(D.recite.map(function(x){return x.subj;}))), fmt:function(v){return ({all:'全部',must:'⭐必背'})[v]||v;}};
     case 'hit': return {key:'lv', vals:['all','原题','同考点','补'], fmt:function(v){return v==='all'?'全部':v;}};
     case 'wrong': return {key:'subj', vals:['all'].concat(uniq(D.wrong.map(function(x){return x.subj;}))), fmt:function(v){return v==='all'?'全部':v;}};
@@ -251,6 +255,7 @@ function matchFilter(x){
   var f=filterDefs(); if(!f||state.filter==='all') return true;
   if(f.key==='all') return true;
   if(f.key==='must') return true;
+  if(f.key==='y' && state.filter==='add') return x.y===0 || /^rzt-add-/.test(x.id);
   if(f.key==='grp'){
     if(state.filter==='big') return x._grp==='big';
     if(state.filter==='ident') return x._grp==='ident';
@@ -278,7 +283,9 @@ function ansBlock(body,label){
 
 /* ---- 各板块卡片 ---- */
 function cardRxn(x){
-  var tags='<span class="qno">'+esc(x.no)+'</span><span class="tag y">'+x.y+'</span>';
+  var isAdd = (x.y===0 || /^rzt-add-/.test(x.id));
+  var tags='<span class="qno">'+esc(x.no)+'</span>'+
+    (isAdd?'<span class="tag must">✍手写补充</span>':'<span class="tag y">'+x.y+'</span>');
   if(x.status==='edge') tags+='<span class="tag mon">边缘</span>';
   if(x.named) tags+='<span class="tag">'+esc(x.named)+'</span>';
   tags+='<span class="tag">第'+esc(x.ch)+'章 '+esc(x.chName)+'</span>';
@@ -347,6 +354,8 @@ function render(){
   switch(state.tab){
     case 'rxn':
       arr=D.rxn.filter(function(x){return matchFilter(x)&&matchKw(x);});
+      // 手写补充题排最前（当用户看全部或专门筛补充时尤其有用）
+      arr.sort(function(a,b){return (a.y===0?0:1)-(b.y===0?0:1);});
       head='<div class="sechead"><b>完成反应式</b><span class="cnt">'+arr.length+' 题</span><span class="line"></span></div>';
       html=arr.map(cardRxn).join(''); break;
     case 'ident':
