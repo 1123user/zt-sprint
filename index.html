@@ -18,9 +18,9 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--txt)}
-body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.6;
-  -webkit-font-smoothing:antialiased;padding-bottom:calc(64px + env(safe-area-inset-bottom));}
-.sub{font-size:12px;color:var(--dim)}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;font-size:17px;line-height:1.75;
+  -webkit-font-smoothing:antialiased;padding-bottom:calc(72px + env(safe-area-inset-bottom));}
+.sub{font-size:13px;color:var(--dim)}
 .hide{display:none !important}
 
 /* 顶部 */
@@ -53,26 +53,27 @@ main{padding:8px 16px 20px}
 .ov span{font-size:11px;color:var(--dim)}
 
 /* 卡片 */
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
-.card .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:9px}
-.tag{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--card2);color:var(--dim);border:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 15px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card .meta{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:11px}
+.tag{font-size:12px;padding:3px 9px;border-radius:6px;background:var(--card2);color:var(--dim);border:1px solid var(--line)}
 .tag.y{background:rgba(108,184,255,.12);color:var(--blue);border-color:rgba(108,184,255,.25)}
 .tag.must{background:rgba(245,185,75,.14);color:var(--amber);border-color:rgba(245,185,75,.3);font-weight:700}
 .tag.lv-原题{background:rgba(47,209,139,.14);color:var(--green);border-color:rgba(47,209,139,.3)}
 .tag.mon{background:rgba(240,113,106,.13);color:var(--red);border-color:rgba(240,113,106,.3)}
-.qno{font-weight:800;color:var(--dim2);font-size:12px;min-width:26px}
-.stem{font-size:15.5px;font-weight:600;margin:2px 0 8px;word-break:break-word}
+.qno{font-weight:800;color:var(--dim2);font-size:13px;min-width:26px}
+.stem{font-size:17px;font-weight:650;margin:2px 0 10px;word-break:break-word;line-height:1.6}
 .stem .ar{color:var(--green);font-weight:700;padding:0 3px}
-.opts{margin:8px 0}
-.opt{display:flex;gap:8px;padding:6px 8px;border-radius:8px;font-size:14px;color:var(--txt)}
-.opt .k{font-weight:800;color:var(--dim)}
-.cond{color:var(--amber);font-size:14px;margin:6px 0;font-weight:600}
-.fx{background:var(--bg2);border:1px dashed var(--line);border-radius:10px;padding:9px 11px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:14px;color:#bff3d8;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+.opts{margin:10px 0}
+.opt{display:flex;gap:9px;padding:8px;border-radius:8px;font-size:15.5px;color:var(--txt);line-height:1.6}
+.opt .k{font-weight:800;color:var(--dim);min-width:18px}
+.cond{color:var(--amber);font-size:15px;margin:8px 0;font-weight:600}
+.fx{background:var(--bg2);border:1px dashed var(--line);border-radius:10px;padding:11px 12px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:15px;color:#bff3d8;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
 .fx.sub{white-space:normal;word-break:break-word;font-family:inherit;color:var(--txt)}
-.ans{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
-.ans .lb{font-size:12px;color:var(--dim);font-weight:700;display:block;margin-bottom:5px}
-.ans .body{font-size:14px;color:#d6e5dc;word-break:break-word}
-.ans .body p{margin:4px 0}
+.ans{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.ans .lb{font-size:13px;color:var(--green);font-weight:700;display:block;margin-bottom:7px}
+.ans .body{font-size:15.5px;color:#e2ece5;word-break:break-word;line-height:1.9}
+.ans .body p{margin:7px 0}
+.ans .body .seg{display:block;margin:7px 0}
 .blur{filter:blur(6px);opacity:.55;user-select:none;transition:.2s}
 .blur:active{filter:none;opacity:1}
 .mask-hint{font-size:12px;color:var(--dim2);text-align:center;padding:6px}
@@ -161,6 +162,33 @@ var state = {
 };
 var $ = function(id){return document.getElementById(id);};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+/* 把整段答案按编号/句号智能分段，手机上更好读；保留已有 <br> */
+function fmtText(s){
+  s = String(s==null?'':s);
+  if(!s) return '';
+  // 已有 <br> 或块级标签的，按 <br> 拆成段
+  if(/<br\s*\/?>/i.test(s)){
+    return s.split(/<br\s*\/?>/i).map(function(x){return '<span class="seg">'+x.trim()+'</span>';}).join('');
+  }
+  // 先按显式编号拆：1. 2. 3. / (1) / ①② / 一、二、
+  var parts = s.split(/(?=(?:^|\s)[1-9][.、]\s|(?:^|\s)[（(][1-9][)）]|[①②③④⑤⑥⑦⑧⑨]|[一二三四五六七八九十]、)/);
+  parts = parts.filter(function(x){return x && x.trim();});
+  if(parts.length>1){
+    return parts.map(function(x){return '<span class="seg">'+esc(x.trim())+'</span>';}).join('');
+  }
+  // 无编号的长段落（>90字）：按句号断成 2-4 句一段
+  if(s.length>90){
+    var segs = s.match(/[^。；;]+?[。；;]+|[^。；;]+$/g) || [s];
+    var out='', buf='';
+    for(var i=0;i<segs.length;i++){
+      buf += segs[i];
+      if(buf.length>=70 || i===segs.length-1){ out+='<span class="seg">'+esc(buf.trim())+'</span>'; buf=''; }
+    }
+    if(buf.trim()) out+='<span class="seg">'+esc(buf.trim())+'</span>';
+    return out;
+  }
+  return esc(s);
+}
 function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('show');},1300);}
 
 var TABS = [
@@ -257,7 +285,7 @@ function cardRxn(x){
   if(x.type) tags+='<span class="tag">'+esc(x.type)+'</span>';
   var body='<div class="cond">条件：'+esc(x.cond||'—')+'</div>'+
     '<div class="fx">'+x.prod+'</div>'+
-    (x.ans?ansBlock(esc(x.ans),'要点'):'');
+    (x.ans?ansBlock(fmtText(x.ans),'要点'):'');
   return '<div class="card" data-id="'+x.id+'"><div class="meta">'+tags+'</div>'+
     '<div class="stem">'+x.stem+'</div>'+body+
     '<div class="btnrow"><button class="act '+doneCls(x.id)+'" data-done="'+x.id+'">'+(state.done[x.id]?'✓ 已掌握':'标掌握')+'</button></div></div>';
@@ -266,7 +294,7 @@ function cardIdent(x){
   return '<div class="card"><div class="meta"><span class="qno">'+esc(x.id)+'</span>'+
     (x.kp?'<span class="tag">'+esc(x.kp)+'</span>':'')+'</div>'+
     '<div class="stem">'+esc(x.title)+'</div>'+
-    (x.ans?ansBlock(esc(x.ans),'标准答案'):'')+
+    (x.ans?ansBlock(fmtText(x.ans),'标准答案'):'')+
     '<div class="btnrow"><button class="act" data-done="'+esc(x.id)+'">标掌握</button></div></div>';
 }
 function cardRecite(x){
@@ -277,7 +305,7 @@ function cardRecite(x){
   var memo = x.memo? '<div class="ans"><span class="lb">口诀 / 记忆点</span><div class="body">'+esc(x.memo)+(x.memoTip?' · '+esc(x.memoTip):'')+'</div></div>':'';
   return '<div class="card"><div class="meta">'+tags+'</div>'+
     '<div class="stem">'+esc(x.s)+'</div>'+
-    ansBlock(esc(x.a),'背诵答案')+memo+
+    ansBlock(fmtText(x.a),'背诵答案')+memo+
     '<div class="btnrow"><button class="act '+doneCls(x.i)+'" data-done="'+esc(x.i)+'">'+(state.done[x.i]?'✓ 已掌握':'标掌握')+'</button></div></div>';
 }
 function cardHit(x){
@@ -285,7 +313,7 @@ function cardHit(x){
     '<span class="tag lv-'+esc(x.lv)+'">'+esc(x.lv)+'</span>'+
     '<span class="tag">'+esc(x.subj)+'</span><span class="tag">'+esc(x.t)+'</span>';
   var fig = x.fig? '<div class="figwrap"><img src="'+esc(x.fig)+'" style="max-width:100%;border-radius:8px;margin:6px 0" loading="lazy"></div>':'';
-  var body=optsHtml(x.o)+fig+ansBlock('<b>'+esc(x.a)+'</b>'+(x.e?'<br>'+esc(x.e):''),'答案 / 解析');
+  var body=optsHtml(x.o)+fig+ansBlock(fmtText('<b>'+esc(x.a)+'</b>'+(x.e?'<br>'+esc(x.e):'')),'答案 / 解析');
   return '<div class="card"><div class="meta">'+tags+'</div>'+
     '<div class="stem">'+esc(x.s)+'</div>'+body+
     '<div class="btnrow"><button class="act '+doneCls(x.i)+'" data-done="'+esc(x.i)+'">'+(state.done[x.i]?'✓ 已掌握':'标掌握')+'</button></div></div>';
@@ -294,7 +322,7 @@ function cardWrong(x){
   var tags='<span class="tag mon">真题错题</span><span class="tag y">'+x.y+'</span>'+
     '<span class="tag">'+esc(x.subj||'综合')+'</span><span class="tag">'+esc(x.t)+'</span>';
   var fig = x.fig? '<div class="figwrap"><img src="'+esc(x.fig)+'" style="max-width:100%;border-radius:8px;margin:6px 0" loading="lazy"></div>':'';
-  var body=optsHtml(x.o)+fig+ansBlock('<b>'+esc(x.a)+'</b>'+(x.e?'<br>'+esc(x.e):''),'正确答案 / 解析');
+  var body=optsHtml(x.o)+fig+ansBlock(fmtText('<b>'+esc(x.a)+'</b>'+(x.e?'<br>'+esc(x.e):'')),'正确答案 / 解析');
   return '<div class="card"><div class="meta">'+tags+'</div>'+
     '<div class="stem">'+esc(x.s)+'</div>'+body+
     '<div class="btnrow"><button class="act '+doneCls(x.id)+'" data-done="'+esc(x.id)+'">'+(state.done[x.id]?'✓ 已掌握':'标掌握')+'</button></div></div>';
