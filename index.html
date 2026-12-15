@@ -74,6 +74,17 @@ main{padding:8px 16px 20px}
 .ans .body{font-size:15.5px;color:#e2ece5;word-break:break-word;line-height:1.9}
 .ans .body p{margin:7px 0}
 .ans .body .seg{display:block;margin:7px 0}
+
+/* 结构式展示区 */
+.struct{margin:10px 0;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 10px}
+.struct .row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.struct .molbox{flex:1 1 130px;min-width:120px;text-align:center}
+.struct .molbox svg{max-width:100%;height:auto}
+.struct .mlabel{font-size:12px;color:var(--dim);margin-top:3px}
+.struct .arrow{font-size:22px;color:var(--green);font-weight:700;flex:0 0 auto}
+.struct .cap{font-size:11px;color:var(--dim2);text-align:center;margin-bottom:8px;letter-spacing:.5px}
+.struct .prodsec{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.struct .prodsec .cap{color:var(--green)}
 .blur{filter:blur(6px);opacity:.55;user-select:none;transition:.2s}
 .blur:active{filter:none;opacity:1}
 .mask-hint{font-size:12px;color:var(--dim2);text-align:center;padding:6px}
@@ -290,7 +301,19 @@ function cardRxn(x){
   if(x.named) tags+='<span class="tag">'+esc(x.named)+'</span>';
   tags+='<span class="tag">第'+esc(x.ch)+'章 '+esc(x.chName)+'</span>';
   if(x.type) tags+='<span class="tag">'+esc(x.type)+'</span>';
+  var structHtml='';
+  if(x.rSvg && x.pSvg){
+    function mols(list){
+      return '<div class="row">'+(list||[]).map(function(m){
+        return '<div class="molbox">'+(m.svg||'')+(m.label?'<div class="mlabel">'+esc(m.label)+'</div>':'')+'</div>';
+      }).join('<span class="arrow">+</span>')+'</div>';
+    }
+    structHtml='<div class="struct">'+
+      '<div class="cap">反应物结构式</div>'+mols(x.rSvg)+
+      '<div class="prodsec"><div class="cap">产物结构式</div>'+mols(x.pSvg)+'</div></div>';
+  }
   var body='<div class="cond">条件：'+esc(x.cond||'—')+'</div>'+
+    structHtml+
     '<div class="fx">'+x.prod+'</div>'+
     (x.ans?ansBlock(fmtText(x.ans),'要点'):'');
   return '<div class="card" data-id="'+x.id+'"><div class="meta">'+tags+'</div>'+
