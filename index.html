@@ -171,7 +171,7 @@ nav button.on .ic{transform:translateY(-1px);filter:drop-shadow(0 0 7px rgba(61,
 
 /* 顶部小工具 */
 .tools{display:flex;justify-content:flex-end;gap:8px;padding:6px 16px 0}
-.tools button{background:rgba(255,255,255,.12);border:0;color:#d6efe3;border-radius:8px;padding:5px 11px;font-size:12px}
+.tools button,.tools a{background:rgba(255,255,255,.12);border:0;color:#d6efe3;border-radius:8px;padding:5px 11px;font-size:12px;display:inline-flex;align-items:center}
 
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000c;color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;z-index:99;opacity:0;transition:.25s;pointer-events:none}
 .toast.show{opacity:1}
@@ -183,6 +183,7 @@ nav button.on .ic{transform:translateY(-1px);filter:drop-shadow(0 0 7px rgba(61,
   <div class="hstats" id="hstats"></div>
 </header>
 <div class="tools">
+  <a href="marked.html" style="background:rgba(61,220,151,.18);color:#d6efe3;border:1px solid rgba(61,220,151,.32);text-decoration:none">📌 我的标记题</a>
   <button id="maskBtn">👁 遮答案</button>
 </div>
 <div class="searchbar"><input id="q" type="search" placeholder="搜题干 / 试剂 / 考点 / 章名…" autocomplete="off"></div>
